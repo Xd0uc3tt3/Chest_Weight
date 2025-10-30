@@ -1,90 +1,66 @@
 using System.Collections.Generic;
 using UnityEngine;
 
+[System.Serializable]
+public class ChestRarityWeights
+{
+    [Header("Rarity Weights")]
+    public float common;
+    public float uncommon;
+    public float rare;
+    public float epic;
+    public float legendary;
+}
+
 public class DropTable : MonoBehaviour
 {
-    public class Prize
+    [Header("Chest Type Weights")]
+    public float woodChest = 450;
+    public float bronzeChest = 250;
+    public float silverChest = 100;
+    public float goldChest = 50;
+    public float platinumChest = 1;
+
+    [Header("Wood Chest")]
+    public ChestRarityWeights woodChestWeights = new ChestRarityWeights();
+
+    [Header("Bronze Chest")]
+    public ChestRarityWeights bronzeChestWeights = new ChestRarityWeights();
+
+    [Header("Silver Chest")]
+    public ChestRarityWeights silverChestWeights = new ChestRarityWeights();
+
+    [Header("Gold Chest")]
+    public ChestRarityWeights goldChestWeights = new ChestRarityWeights();
+
+    [Header("Platinum Chest")]
+    public ChestRarityWeights platinumChestWeights = new ChestRarityWeights();
+
+    private class Chest
     {
         public string name;
         public float weight;
+        public ChestRarityWeights rarities;
 
-        public Prize(string name, float weight)
+        public Chest(string name, float weight, ChestRarityWeights rarities)
         {
             this.name = name;
             this.weight = weight;
+            this.rarities = rarities;
         }
     }
 
-    public class Chest
+    private List<Chest> chests = new List<Chest>();
+
+    void Awake()
     {
-        public string name;
-        public float weight;
-        public List<Prize> prizes;
-
-        public Chest(string name, float weight, List<Prize> prizes)
-        {
-            this.name = name;
-            this.weight = weight;
-            this.prizes = prizes;
-        }
-    }
-
-    private List<Chest> chests;
-
-    void Start()
-    {
-        List<Prize> woodChest = new List<Prize>()
-        {
-            new Prize("Common", 62),
-            new Prize("Uncommon", 20),
-            new Prize("Rare", 12),
-            new Prize("Epic", 3),
-            new Prize("Legendary", 1)
-        };
-
-        List<Prize> bronzeChest = new List<Prize>()
-        {
-            new Prize("Common", 48),
-            new Prize("Uncommon", 28),
-            new Prize("Rare", 18),
-            new Prize("Epic", 4),
-            new Prize("Legendary", 1)
-        };
-
-        List<Prize> silverChest = new List<Prize>()
-        {
-            new Prize("Common", 26),
-            new Prize("Uncommon", 38),
-            new Prize("Rare", 30),
-            new Prize("Epic", 3),
-            new Prize("Legendary", 1)
-        };
-
-        List<Prize> goldChest = new List<Prize>()
-        {
-            new Prize("Common", 52),
-            new Prize("Uncommon", 26),
-            new Prize("Rare", 16),
-            new Prize("Epic", 3),
-            new Prize("Legendary", 5)
-        };
-
-        List<Prize> platnuimChest = new List<Prize>()
-        {
-            new Prize("Common", 8),
-            new Prize("Uncommon", 15),
-            new Prize("Rare", 16),
-            new Prize("Epic", 25),
-            new Prize("Legendary", 33)
-        };
-
         chests = new List<Chest>()
         {
-            new Chest("Wood Chest", 50, woodChest),
-            new Chest("Bronze Chest", 25, bronzeChest),
-            new Chest("Silver Chest", 15, silverChest),
-            new Chest("Gold Chest", 8, goldChest),
-            new Chest("Platnuim Chest", 2, platnuimChest)
+            new Chest("Wood Chest", woodChest, woodChestWeights),
+            new Chest("Bronze Chest", bronzeChest, bronzeChestWeights),
+            new Chest("Silver Chest", silverChest, silverChestWeights),
+            new Chest("Gold Chest", goldChest, goldChestWeights),
+            new Chest("Platinum Chest", platinumChest, platinumChestWeights)
         };
     }
 
@@ -93,8 +69,8 @@ public class DropTable : MonoBehaviour
         if (Input.GetKeyDown(KeyCode.Space))
         {
             Chest chosenChest = GetWeightedRandomChest();
-            Prize chosenPrize = GetWeightedRandomPrize(chosenChest);
-            Debug.Log($"You opened a [{chosenChest.name}] and received: {chosenPrize.name}!");
+            string chosenPrize = GetWeightedRandomPrize(chosenChest);
+            Debug.Log($"You opened a [{chosenChest.name}] and received: {chosenPrize}!");
         }
     }
 
@@ -117,23 +93,26 @@ public class DropTable : MonoBehaviour
         return chests[0];
     }
 
-    private Prize GetWeightedRandomPrize(Chest chest)
+    private string GetWeightedRandomPrize(Chest chest)
     {
-        float totalWeight = 0f;
-        foreach (Prize prize in chest.prizes)
-            totalWeight += prize.weight;
+        var r = chest.rarities;
 
+        float totalWeight = r.common + r.uncommon + r.rare + r.epic + r.legendary;
         float randomValue = Random.Range(0, totalWeight);
         float cumulative = 0f;
 
-        foreach (Prize prize in chest.prizes)
-        {
-            cumulative += prize.weight;
-            if (randomValue <= cumulative)
-                return prize;
-        }
+        cumulative += r.common;
+        if (randomValue <= cumulative) return "Common";
 
-        return chest.prizes[0];
+        cumulative += r.uncommon;
+        if (randomValue <= cumulative) return "Uncommon";
+
+        cumulative += r.rare;
+        if (randomValue <= cumulative) return "Rare";
+
+        cumulative += r.epic;
+        if (randomValue <= cumulative) return "Epic";
+
+        return "Legendary";
     }
 }
-
